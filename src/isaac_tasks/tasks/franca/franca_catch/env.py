@@ -8,13 +8,18 @@ from isaaclab.utils import clone, configclass, replace
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 from isaaclab_assets.robots.franka import FRANKA_PANDA_CFG
 from isaaclab.envs import mdp
-from isaaclab.managers import ObservationGroupCfg, ObservationTermCfg, TerminationTermCfg
+from isaaclab.managers import ObservationGroupCfg, ObservationTermCfg, TerminationTermCfg, SceneEntityCfg
+import torch
+from isaaclab.utils.math import euler_xyz_from_quat, quat_apply
+
 FRANKA = clone(FRANKA_PANDA_CFG)
 #loading the model
 FRANKA.spawn.variants["Physics"] = "mujoco"
 
 CUBE_SIZE = 0.05
 CUBE_MASS = 0.1
+TCP_OFFSET = (0.0, 0.0, 0.107)
+
 
 @configclass
 class SceneCfg(InteractiveSceneCfg):
@@ -48,6 +53,26 @@ class SceneCfg(InteractiveSceneCfg):
           )
      )    
      
+def tcp_position(env, hand: SceneEntityCfg):
+    """TCP position relative to the robot base
+    """
+    robot = env.scene["robot"].data
+    hand_pos = robot.body_pos_w.torch[:, hand.body_ids[0]]
+    hand_quat = robot.body_quat_w.torch[:, hand.body_ids[0]]
+    offset = torch.tensor(TCP_OFFSET, device=env.device).expand_as(hand_pos)
+    return hand_pos + quat_apply(hand_quat, offset) - robot.root_pos_w.torch
+
+def cube_from_tcp(env, hand: SceneEntityCfg):
+    """Function generating a vector from TCP to cube"""
+    cube_pos = env.scene["cube"].data.root_pos_w.torch - env.scene["robot"].data.root_pos_w.torch
+    return cube_pos - tcp_position(env, hand)
+
+def cube_orientation(env):
+    """Function that returns yaw of a cube, all multipied right angles sovled as one"""
+    _, _, yaw = euler_xyz_from_quat(env.scene["cube"].data.root_quat_w.torch)
+    return torch.stack([torch.sin(4 * yaw), torch.cos(4 * yaw)], dim=1)
+
+HAND = SceneEntityCfg("robot", body_names="panda_hand")
 
 @configclass
 class ActionsCfg:
@@ -74,6 +99,11 @@ class ObservationsCfg:
     @configclass
     class PolicyCfg(ObservationGroupCfg):
         joint_pos = ObservationTermCfg(func=mdp.joint_pos_rel)
+        joint_vel = ObservationTermCfg(func=mdp.joint_vel_rel)
+        tcp_pos = ObservationTermCfg(func=tcp_position, params={"hand": HAND})
+        cube_pos = ObservationTermCfg(func=cube_from_tcp, params={"hand": HAND})
+        cube_yaw = ObservationTermCfg(func=cube_orientation)
+        last_action = ObservationTermCfg(func=mdp.last_action)
 
     policy: PolicyCfg = PolicyCfg()
 
