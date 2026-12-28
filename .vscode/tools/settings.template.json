@@ -21,6 +21,11 @@
     // note: the default interpreter is overridden when user selects a workspace interpreter
     //     in the status bar. For example, the virtual environment python interpreter
     "python.defaultInterpreterPath": "",
+    // Venv poza OneDrive: to samo co env.ps1, ale automatycznie w terminalu VS Code
+    "terminal.integrated.env.windows": {
+        "UV_PROJECT_ENVIRONMENT": "${env:USERPROFILE}\\.venvs\\isaac_tasks",
+        "UV_HTTP_TIMEOUT": "600"
+    },
     // Language specific settings
     "[python]": {
         "editor.tabSize": 4

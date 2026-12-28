@@ -11,7 +11,13 @@ logs/
 outputs/
 videos/
 wandb/
-
+Claude.md
+AGENTS_for_AI.md
 .vscode/settings.json
 .vscode/launch.json
 pyrightconfig.json
+.python-version
+# Newton viewer
+imgui.ini
+README.md
+_reference/

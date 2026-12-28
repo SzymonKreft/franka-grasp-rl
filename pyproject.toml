@@ -3,9 +3,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-[build-system]
-requires = ["uv_build>=0.12.6,<0.13"]
-build-backend = "uv_build"
+# ==============================================================================
+# TWOJE: metadane projektu i zaleznosci
+# ==============================================================================
 
 [project]
 name = "isaac_tasks"
@@ -18,8 +18,23 @@ authors = [
 ]
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "isaaclab-dev",
+    "isaaclab-dev", # BOILERPLATE: Isaac Lab + torch, warp, newton, rsl-rl. Nie usuwaj.
+    # --- Twoje pakiety ponizej (albo komenda: uv add <pakiet>) ---
 ]
+
+# Narzedzia deweloperskie (nie sa potrzebne do treningu): uv add --dev <pakiet>
+[dependency-groups]
+dev = ["pre-commit>=4.2", "pytest>=8.3", "ruff>=0.11"]
+
+# ==============================================================================
+# BOILERPLATE z generatora Isaac Lab 3.0 - normalnie nie edytuj.
+# Zmieniaj tylko przy aktualizacji Isaac Lab albo przeniesieniu folderow
+# (sciezki do C:\Users\szymo\isaaclab w [tool.uv.sources] sa wzgledne).
+# ==============================================================================
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13"]
+build-backend = "uv_build"
 
 [project.entry-points."isaaclab.tasks"]
 isaac_tasks = "isaac_tasks.tasks"
@@ -48,9 +63,6 @@ torchrl = ["isaaclab-dev[torchrl]"]
 video = ["isaaclab-dev[video]"]
 viser = ["isaaclab-dev[viser]"]
 wandb = ["isaaclab-dev[wandb]"]
-
-[dependency-groups]
-dev = ["codespell>=2.4", "pre-commit>=4.2", "pytest>=8.3", "ruff>=0.11"]
 
 [tool.uv]
 index-strategy = "unsafe-best-match"
@@ -108,6 +120,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["isaaclab.managers.SceneEntityCfg"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["isaac_tasks"]
 section-order = [
@@ -151,9 +166,6 @@ markers = [
     "kitless: test must pass inside the Kit-less container, which has no Isaac Sim runtime",
 ]
 
-[tool.codespell]
-skip = "*.usd,*.usda,*.usdc,*.json,*.onnx,*.pt,*.mp4,*.data,uv.lock,logs"
-
 [[tool.uv.index]]
 url = "https://pypi.nvidia.com"
 explicit = false
@@ -167,4 +179,3 @@ explicit = true
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
-
