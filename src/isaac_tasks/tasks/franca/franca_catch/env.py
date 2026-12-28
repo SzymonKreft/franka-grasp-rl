@@ -129,7 +129,9 @@ class TerminationsCfg:
     """Class defining terminations
     """
     time_out = TerminationTermCfg(func=mdp.time_out, time_out=True)
-
+    cube_dropped = TerminationTermCfg(
+        func=mdp.root_height_below_minimum, 
+        params={"minimum_height": -0.05, "asset_cfg": SceneEntityCfg("cube")})
 
 @configclass
 class EnvCfg(TaskEnvCfg):
@@ -143,4 +145,10 @@ class EnvCfg(TaskEnvCfg):
 
     episode_length_s: float = 6.0
     decimation: int = 4
-    sim: SimulationCfg = SimulationCfg(dt=1/120, physics=NewtonCfg(solver_cfg=MJWarpSolverCfg(njmax=300, nconmax=100, integrator="implicitfast"), num_substeps=2))
+    sim: SimulationCfg = SimulationCfg(
+        dt=1/120, 
+        physics=NewtonCfg(solver_cfg=MJWarpSolverCfg(njmax=300, nconmax=100, integrator="implicitfast"), 
+            num_substeps=2))
+
+
+    events: EventsCfg = EventsCfg()
