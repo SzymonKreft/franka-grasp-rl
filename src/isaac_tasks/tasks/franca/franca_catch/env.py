@@ -8,7 +8,7 @@ from isaaclab.utils import clone, configclass, replace
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 from isaaclab_assets.robots.franka import FRANKA_PANDA_CFG
 from isaaclab.envs import mdp
-from isaaclab.managers import ObservationGroupCfg, ObservationTermCfg, TerminationTermCfg, SceneEntityCfg
+from isaaclab.managers import ObservationGroupCfg, ObservationTermCfg, TerminationTermCfg, SceneEntityCfg, EventTermCfg
 import torch
 from isaaclab.utils.math import euler_xyz_from_quat, quat_apply
 
@@ -106,6 +106,23 @@ class ObservationsCfg:
         last_action = ObservationTermCfg(func=mdp.last_action)
 
     policy: PolicyCfg = PolicyCfg()
+
+@configclass
+class EventsCfg:
+    """Set of events happening a the start of the episodes"""
+    reset_all = EventTermCfg(func=mdp.reset_scene_to_default, mode="reset")
+    move_cube = EventTermCfg(
+        func=mdp.reset_root_state_uniform,
+        mode="reset",
+        params={
+            "pose_range": {"x": (-0.1, 0.1), "y": (-0.2, 0.2), "yaw": (-3.14, 3.14)},
+            "velocity_range": {},
+            "asset_cfg": SceneEntityCfg("cube"),
+        },
+
+    )
+
+
 
 @configclass
 class TerminationsCfg:
