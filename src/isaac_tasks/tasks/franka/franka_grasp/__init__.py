@@ -1,4 +1,4 @@
-"""Defining new task for franka."""
+"""Task: grasp and lift a cube lying on the table in a random pose."""
 
 from isaac_tasks.core import register_task
 

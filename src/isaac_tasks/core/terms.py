@@ -1,4 +1,4 @@
-"""BOILERPLATE: dekoratory @reward / @penalty i skladanie z nich konfiguracji nagrod."""
+"""@reward / @penalty decorators and the reward config built from them."""
 
 import copy
 import functools
@@ -20,18 +20,18 @@ class _Term(NamedTuple):
 
 def _decorator(kind: str, weight: float, params: dict[str, Any]) -> Callable[[Callable], Callable]:
     if isinstance(weight, bool) or not isinstance(weight, (int, float)):
-        raise TypeError(f"@{kind}: podaj wage jako liczbe, np. @{kind}(weight=1.0). Otrzymano: {weight!r}")
+        raise TypeError(f"@{kind}: weight must be a number, e.g. @{kind}(weight=1.0). Got: {weight!r}")
     if not math.isfinite(weight) or weight < 0:
         raise ValueError(
-            f"@{kind}(weight={weight}): waga musi byc skonczona i >= 0. "
-            "Znak nadaje dekorator: @reward dodaje, @penalty odejmuje."
+            f"@{kind}(weight={weight}): weight must be finite and >= 0. "
+            "The decorator sets the sign: @reward adds, @penalty subtracts."
         )
 
     def wrap(func: Callable) -> Callable:
         if not inspect.isfunction(func):
-            raise TypeError(f"@{kind} dziala tylko na funkcjach, otrzymano: {func!r}")
+            raise TypeError(f"@{kind} works only on functions, got: {func!r}")
 
-        # Kopia, zeby nie oznaczac wspoldzielonych funkcji z isaaclab.envs.mdp.
+        # A copy, so that shared functions from isaaclab.envs.mdp are not marked.
         @functools.wraps(func)
         def term(*args, **kwargs):
             return func(*args, **kwargs)
@@ -43,12 +43,12 @@ def _decorator(kind: str, weight: float, params: dict[str, Any]) -> Callable[[Ca
 
 
 def reward(weight: float, **params: Any) -> Callable[[Callable], Callable]:
-    """Oznacza funkcje jako nagrode: suma += weight * f(env) * dt."""
+    """Mark a function as a reward: sum += weight * f(env) * dt."""
     return _decorator("reward", weight, params)
 
 
 def penalty(weight: float, **params: Any) -> Callable[[Callable], Callable]:
-    """Oznacza funkcje jako kare: suma -= weight * f(env) * dt. Waga dodatnia, f(env) >= 0."""
+    """Mark a function as a penalty: sum -= weight * f(env) * dt. Positive weight, f(env) >= 0."""
     return _decorator("penalty", weight, params)
 
 
@@ -61,24 +61,24 @@ def _collect(module: ModuleType, kind: str) -> dict[str, _Term]:
         if term is None:
             if value.__module__ == module.__name__:
                 raise ValueError(
-                    f"{module.__name__}.{name}: brak dekoratora @{kind}(weight=...). "
-                    f"Jesli to funkcja pomocnicza, nazwij ja _{name}."
+                    f"{module.__name__}.{name}: missing decorator @{kind}(weight=...). "
+                    f"If it is a helper function, name it _{name}."
                 )
         elif term.kind != kind:
-            raise ValueError(f"{module.__name__}.{name}: w tym pliku uzywaj @{kind}, a nie @{term.kind}.")
+            raise ValueError(f"{module.__name__}.{name}: use @{kind} in this file, not @{term.kind}.")
         else:
             terms[f"{kind}_{name}"] = term
     return terms
 
 
 def build_rewards(rewards: ModuleType, penalties: ModuleType) -> Any:
-    """Tworzy RewardsCfg z funkcji obu modulow; kary dostaja ujemna wage."""
+    """Create RewardsCfg from the functions of both modules; penalties get a negative weight."""
     from isaaclab.managers import RewardTermCfg
     from isaaclab.utils import configclass
 
     terms = _collect(rewards, "reward") | _collect(penalties, "penalty")
     if not terms:
-        raise ValueError(f"Brak nagrod i kar w {rewards.__name__} oraz {penalties.__name__}.")
+        raise ValueError(f"No rewards or penalties in {rewards.__name__} and {penalties.__name__}.")
     fields = {
         name: RewardTermCfg(
             func=term.func,

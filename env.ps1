@@ -1,8 +1,8 @@
-# Ustawia srodowisko projektu w biezacym oknie PowerShell. Uruchom z kropka:
+# Sets up the project environment in the current PowerShell window. Run with a dot:
 #     . .\env.ps1
-# Potem dzialaja zwykle komendy: uv sync, uv run isaaclab ..., uv add ...
+# Then the usual commands work: uv sync, uv run isaaclab ..., uv add ...
 #
-# Venv lezy poza OneDrive, bo synchronizacja kilku GB drobnych plikow psuje instalacje.
+# The venv lives outside OneDrive, because syncing gigabytes of small files breaks it.
 $env:UV_PROJECT_ENVIRONMENT = Join-Path $env:USERPROFILE '.venvs\isaac_tasks'
 $env:UV_HTTP_TIMEOUT = '600'
 Set-Location $PSScriptRoot

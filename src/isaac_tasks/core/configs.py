@@ -1,4 +1,4 @@
-"""BOILERPLATE: klasy bazowe dla EnvCfg i PPOCfg z folderu zadania."""
+"""Base classes for EnvCfg and PPOCfg defined in a task folder."""
 
 from importlib import import_module
 
@@ -16,7 +16,7 @@ def _task_package(cfg: object) -> str:
 
 @configclass
 class TaskEnvCfg(ManagerBasedRLEnvCfg):
-    """Dolacza nagrody i kary z plikow rewards.py i penalties.py lezacych obok env.py."""
+    """Adds rewards and penalties from rewards.py and penalties.py next to env.py."""
 
     def __post_init__(self):
         package = _task_package(self)
@@ -26,7 +26,7 @@ class TaskEnvCfg(ManagerBasedRLEnvCfg):
 
 @configclass
 class TaskPPOCfg(RslRlOnPolicyRunnerCfg):
-    """Nazywa folder logow tak jak folder zadania, zeby modele roznych zadan sie nie mieszaly."""
+    """Names the log folder after the task folder, so models of different tasks stay separate."""
 
     experiment_name: str = ""
 

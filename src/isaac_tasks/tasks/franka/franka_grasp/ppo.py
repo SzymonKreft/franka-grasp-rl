@@ -1,4 +1,4 @@
-"""TWOJE: siec i hiperparametry PPO (RSL-RL). Logi trafiaja do logs/rsl_rl/<nazwa folderu zadania>."""
+"""Network size and PPO hyperparameters (RSL-RL)."""
 
 from isaaclab.utils import configclass
 
@@ -9,17 +9,20 @@ from isaac_tasks.core.configs import TaskPPOCfg
 
 @configclass
 class PPOCfg(TaskPPOCfg):
-    max_iterations = 150
-    num_steps_per_env = 16
+    """Separate actor and critic networks of the same size."""
+
+    max_iterations = 500
+    num_steps_per_env = 24
     save_interval = 50
+    clip_actions = 1.0
 
     actor = RslRlMLPModelCfg(
-        hidden_dims=[32, 32],
+        hidden_dims=[256, 128, 64],
         activation="elu",
         obs_normalization=False,
-        distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(init_std=1.0),
+        distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(init_std=0.5),
     )
-    critic = RslRlMLPModelCfg(hidden_dims=[32, 32], activation="elu", obs_normalization=False)
+    critic = RslRlMLPModelCfg(hidden_dims=[256, 128, 64], activation="elu", obs_normalization=False)
 
     algorithm = RslRlPpoAlgorithmCfg(
         learning_rate=1.0e-3,

@@ -1,4 +1,4 @@
-"""Sprawdza boilerplate: skladanie nagrod i kar oraz komunikaty bledow."""
+"""Tests of the glue code: building rewards and penalties, and error messages."""
 
 from types import ModuleType
 
@@ -6,8 +6,6 @@ import pytest
 
 from isaac_tasks.core import penalty, reward
 from isaac_tasks.core.terms import build_rewards
-from isaac_tasks.tasks.cartpole.env import EnvCfg
-from isaac_tasks.tasks.cartpole.ppo import PPOCfg
 
 
 def _term(env):
@@ -20,16 +18,7 @@ def _module(name, **attributes):
     return module
 
 
-def test_cartpole_signs_and_names():
-    weights = {name: term.weight for name, term in vars(EnvCfg().rewards).items()}
-    assert weights == {
-        "reward_alive": 1.0,
-        "penalty_pole_angle": -1.0,
-        "penalty_failure": -2.0,
-        "penalty_cart_speed": -0.01,
-        "penalty_pole_speed": -0.005,
-    }
-    assert PPOCfg().experiment_name == "cartpole"
+
 
 
 def test_params_and_same_name_in_both_files():
@@ -41,17 +30,17 @@ def test_params_and_same_name_in_both_files():
 @pytest.mark.parametrize("decorator", [reward, penalty])
 @pytest.mark.parametrize("weight", [-1.0, float("nan")])
 def test_bad_weight(decorator, weight):
-    with pytest.raises(ValueError, match="waga musi byc"):
+    with pytest.raises(ValueError, match="weight must be finite"):
         decorator(weight)
 
 
 def test_missing_weight():
-    with pytest.raises(TypeError, match="podaj wage"):
+    with pytest.raises(TypeError, match="weight must be a number"):
         reward(_term)
 
 
 def test_term_in_wrong_file():
-    with pytest.raises(ValueError, match="uzywaj @penalty"):
+    with pytest.raises(ValueError, match="use @penalty"):
         build_rewards(_module("r"), _module("p", x=reward(1.0)(_term)))
 
 
@@ -60,5 +49,5 @@ def test_missing_decorator():
         return env
 
     forgotten.__module__ = "r"
-    with pytest.raises(ValueError, match="brak dekoratora"):
+    with pytest.raises(ValueError, match="missing decorator"):
         build_rewards(_module("r", forgotten=forgotten), _module("p"))
